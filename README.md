@@ -17,11 +17,33 @@
 > [!Caution]
 Do not connect this bot to public servers with coding enabled. This project allows an LLM to write/execute code on your computer. The code is sandboxed, but still vulnerable to injection attacks. Code writing is disabled by default, you can enable it by setting `allow_insecure_coding` to `true` in `settings.js`. Ye be warned.
 
+## Minecraft 26.4 and Fabric compatibility
+
+This fork targets **Minecraft Java Edition 26.4 (protocol 778)** and **26.4.1 (protocol 779)**. It remains a standalone Mindcraft application using Mineflayer; it is **not** a Fabric mod. The bot connects as a normal Java client to a Fabric server running the matching Minecraft version.
+
+The 26.4 protocol and registry data are supplied by `@wp2508/mineflayer@4.42.11` and `@wp2508/minecraft-data@3.111.9`. The CI suite checks both version data sets and Mineflayer registry initialization without requiring a live server.
+
+A vanilla Fabric server is the compatibility target. Fabric itself does not imply support for every mod: mods that change login/configuration, registries, packets, entity metadata, inventories, or custom payloads may require additional protocol support. Heavily modded servers are not guaranteed to work. A real connection test must be run against a live Fabric server before claiming end-to-end compatibility.
+
+### Install this compatibility branch
+
+The compatibility work is currently on the feature branch in the fork. This branch supports Node.js 22.x and 26.x; CI checks both versions on Windows and Linux:
+
+```bash
+git clone --branch feature/minecraft-26.4-fabric-compat --single-branch https://github.com/amir1234aa2/mindcraft.git
+cd mindcraft
+npm install
+```
+
+Copy `keys.example.json` to `keys.json` and add at least one provider key. In `settings.js`, set `host`, `port`, and `auth` for your Fabric server. Keep `allow_insecure_coding` set to `false`. Start the bot with `node main.js`.
+
+For an offline-mode Fabric server, `auth: "offline"` is appropriate. For an authenticated online server, use the normal Microsoft authentication configuration. Set `minecraft_version` to `"auto"` for protocol detection or explicitly to `"26.4"` / `"26.4.1"`.
+
 # Getting Started
 ## Requirements
 
 - [Minecraft Java Edition](https://www.minecraft.net/en-us/store/minecraft-java-bedrock-edition-pc) (up to v1.21.11, recommend v1.21.6)
-- [Node.js Installed](https://nodejs.org/) (Node v18 or v20 LTS recommended. Node v24+ may cause issues with native dependencies)
+- [Node.js 22 LTS or Node.js 26.x](https://nodejs.org/) (both are included in this branch's Windows and Linux compatibility CI; Node.js 18 and 20 are not supported here).
 - At least one API key from a supported API provider. See [supported APIs](#model-customization). OpenAI is the default.
 
 > [!Important]

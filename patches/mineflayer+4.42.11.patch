@@ -1,0 +1,120 @@
+diff --git a/node_modules/mineflayer/lib/plugins/craft.js b/node_modules/mineflayer/lib/plugins/craft.js
+index fb2766a..0000000 100644
+--- a/node_modules/mineflayer/lib/plugins/craft.js
++++ b/node_modules/mineflayer/lib/plugins/craft.js
+@@ -40,7 +40,7 @@ function inject (bot) {
+     if (craftingTable) {
+       if (!windowCraftingTable) {
+         bot.activateBlock(craftingTable)
+-        const [window] = await once(bot, 'windowOpen')
++        const [window] = await bot._waitWindowOpen()
+         windowCraftingTable = window
+       }
+       if (!windowCraftingTable.type.startsWith('minecraft:crafting')) {
+diff --git a/node_modules/mineflayer/lib/plugins/digging.js b/node_modules/mineflayer/lib/plugins/digging.js
+index 715bea2..0000000 100644
+--- a/node_modules/mineflayer/lib/plugins/digging.js
++++ b/node_modules/mineflayer/lib/plugins/digging.js
+@@ -164,1 +164,14 @@ function inject (bot) {
+-      bot._updateBlockState(block.position, 0)
++      const previousStateId = block.stateId
++      bot._updateBlockState(block.position, 0)
++      // A server that rejects an out-of-reach dig can send no block update at all.
++      // Restore the predicted block after a short grace period so pathfinding can retry it.
++      if (previousStateId) {
++        const position = block.position.clone()
++        const eventName = 'blockUpdate:' + position
++        const onServerUpdate = () => clearTimeout(recoveryTimer)
++        const recoveryTimer = setTimeout(() => {
++          bot.removeListener(eventName, onServerUpdate)
++          if (bot.blockAt(position)?.type === 0) bot._updateBlockState(position, previousStateId)
++        }, 2000)
++        bot.once(eventName, onServerUpdate)
++      }
+@@ -255,1 +268,4 @@ function inject (bot) {
+-    const creative = bot.game.gameMode === 'creative'
++    if (block.material === 'incorrect_for_wooden_tool') {
++      block.material = 'mineable/pickaxe'
++    }
++    const creative = bot.game.gameMode === 'creative'
+diff --git a/node_modules/mineflayer/lib/plugins/inventory.js b/node_modules/mineflayer/lib/plugins/inventory.js
+index 681a2b3..0000000 100644
+--- a/node_modules/mineflayer/lib/plugins/inventory.js
++++ b/node_modules/mineflayer/lib/plugins/inventory.js
+@@ -74,7 +74,10 @@ function inject (bot) {
+   let nextActionNumber = 0 // < 1.17
+-  let stateId = -1
++  // Inventory updates for window 0 must not overwrite the state ID of an open container.
++  const stateIds = {}
+   if (bot.supportFeature('stateIdUsed')) {
+-    const listener = packet => { stateId = packet.stateId }
++    const listener = packet => {
++      if (packet.windowId >= 0) stateIds[packet.windowId] = packet.stateId
++    }
+     bot._client.on('window_items', listener)
+     bot._client.on('set_slot', listener)
+   }
+@@ -488,4 +491,5 @@ function inject (bot, { hideErrors }) {
+     window.withdraw = async (itemType, metadata, count, nbt) => {
+-      if (bot.inventory.emptySlotCount() === 0) {
++      if (bot.inventory.emptySlotCount() === 0 &&
++        !window.findItemRange(window.inventoryStart, window.inventoryEnd, itemType, metadata, true, nbt)) {
+         throw new Error('Unable to withdraw, Bot inventory is full.')
+       }
+@@ -521,0 +525,34 @@ function extendWindow (window) {
++  // Window-opening operations should fail promptly and release their listener when cancelled.
++  bot.windowOpenTimeout = 4000
++  let cancelOpen = null
++  function waitWindowOpen () {
++    const controller = new AbortController()
++    const cancel = () => controller.abort(new Error('the wait for a window to open was called off'))
++    cancelOpen = cancel
++    return new Promise((resolve, reject) => {
++      let timer
++      const cleanup = () => {
++        clearTimeout(timer)
++        bot.removeListener('windowOpen', onOpen)
++        controller.signal.removeEventListener('abort', onAbort)
++        if (cancelOpen === cancel) cancelOpen = null
++      }
++      const onOpen = window => {
++        cleanup()
++        resolve([window])
++      }
++      const onAbort = () => {
++        cleanup()
++        reject(controller.signal.reason || new Error('the wait for a window to open was called off'))
++      }
++      bot.on('windowOpen', onOpen)
++      timer = setTimeout(() => {
++        cleanup()
++        reject(new Error('Event windowOpen did not fire within timeout of ' + bot.windowOpenTimeout + 'ms'))
++      }, bot.windowOpenTimeout)
++      controller.signal.addEventListener('abort', onAbort, { once: true })
++    })
++  }
++  bot._waitWindowOpen = waitWindowOpen
++  bot.cancelWindowOpen = () => { if (cancelOpen) cancelOpen() }
++
+@@ -521,5 +559,5 @@ function extendWindow (window) {
+   async function openBlock (block, direction, cursorPos) {
+     bot.activateBlock(block, direction, cursorPos)
+-    const [window] = await once(bot, 'windowOpen')
++    const [window] = await waitWindowOpen()
+     extendWindow(window)
+     return window
+@@ -528,5 +566,5 @@ function extendWindow (window) {
+   async function openEntity (entity) {
+     bot.activateEntity(entity)
+-    const [window] = await once(bot, 'windowOpen')
++    const [window] = await waitWindowOpen()
+     extendWindow(window)
+     return window
+@@ -802,6 +840,6 @@ function inject (bot, { hideErrors }) {
+     if (bot.supportFeature('stateIdUsed')) { // 1.17.1 +
+       bot._client.write('window_click', {
+         windowId: window.id,
+-        stateId,
++        stateId: stateIds[window.id] ?? -1,
+         slot,
+         mouseButton,
