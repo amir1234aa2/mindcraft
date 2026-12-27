@@ -4,10 +4,11 @@ on:
   push:
     branches:
       - feature/minecraft-26.4-fabric-compat
-  pull_request:
-    branches:
-      - develop
   workflow_dispatch:
+
+concurrency:
+  group: minecraft-26.4-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
