@@ -27,7 +27,7 @@ A vanilla Fabric server is the compatibility target. Fabric itself does not impl
 
 ### Install this compatibility branch
 
-The compatibility work is currently on the feature branch in the fork. Use Node.js 22 LTS:
+The compatibility work is currently on the feature branch in the fork. This branch supports Node.js 22.x and 26.x; CI checks both versions on Windows and Linux:
 
 ```bash
 git clone --branch feature/minecraft-26.4-fabric-compat --single-branch https://github.com/amir1234aa2/mindcraft.git
@@ -43,7 +43,7 @@ For an offline-mode Fabric server, `auth: "offline"` is appropriate. For an auth
 ## Requirements
 
 - [Minecraft Java Edition](https://www.minecraft.net/en-us/store/minecraft-java-bedrock-edition-pc) (up to v1.21.11, recommend v1.21.6)
-- [Node.js 22 LTS](https://nodejs.org/) (the supported and CI-tested runtime for this compatibility branch; Node.js 18 and 20 are not supported here, and Node.js 24+ is not currently tested with the native dependencies).
+- [Node.js 22 LTS or Node.js 26.x](https://nodejs.org/) (both are included in this branch's Windows and Linux compatibility CI; Node.js 18 and 20 are not supported here).
 - At least one API key from a supported API provider. See [supported APIs](#model-customization). OpenAI is the default.
 
 > [!Important]
