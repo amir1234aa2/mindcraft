@@ -2,7 +2,6 @@ diff --git a/node_modules/mineflayer/lib/plugins/craft.js b/node_modules/minefla
 index fb2766a..0000000 100644
 --- a/node_modules/mineflayer/lib/plugins/craft.js
 +++ b/node_modules/mineflayer/lib/plugins/craft.js
-+++ b/node_modules/mineflayer/lib/plugins/craft.js
 @@ -40,7 +40,7 @@ function inject (bot) {
      if (craftingTable) {
        if (!windowCraftingTable) {
@@ -15,7 +14,6 @@ index fb2766a..0000000 100644
 diff --git a/node_modules/mineflayer/lib/plugins/digging.js b/node_modules/mineflayer/lib/plugins/digging.js
 index 715bea2..0000000 100644
 --- a/node_modules/mineflayer/lib/plugins/digging.js
-+++ b/node_modules/mineflayer/lib/plugins/digging.js
 +++ b/node_modules/mineflayer/lib/plugins/digging.js
 @@ -164,1 +164,14 @@ function inject (bot) {
 -      bot._updateBlockState(block.position, 0)
@@ -42,7 +40,6 @@ index 715bea2..0000000 100644
 diff --git a/node_modules/mineflayer/lib/plugins/inventory.js b/node_modules/mineflayer/lib/plugins/inventory.js
 index 681a2b3..0000000 100644
 --- a/node_modules/mineflayer/lib/plugins/inventory.js
-+++ b/node_modules/mineflayer/lib/plugins/inventory.js
 +++ b/node_modules/mineflayer/lib/plugins/inventory.js
 @@ -74,7 +74,10 @@ function inject (bot) {
    let nextActionNumber = 0 // < 1.17
