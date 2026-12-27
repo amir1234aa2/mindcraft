@@ -38,7 +38,7 @@ jobs:
 
   fabric-live:
     name: Optional live Fabric 26.4 integration
-    if: \${{ vars.MC_INTEGRATION_HOST != '' && vars.MC_INTEGRATION_PORT != '' }}
+    if: ${{ vars.MC_INTEGRATION_HOST != '' && vars.MC_INTEGRATION_PORT != '' }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -55,12 +55,12 @@ jobs:
         run: npm install --no-package-lock --no-audit --no-fund
       - name: Verify real login, spawn and chunk decoding
         env:
-          MC_INTEGRATION_HOST: \${{ vars.MC_INTEGRATION_HOST }}
-          MC_INTEGRATION_PORT: \${{ vars.MC_INTEGRATION_PORT }}
-          MC_INTEGRATION_VERSION: \${{ vars.MC_INTEGRATION_VERSION }}
+          MC_INTEGRATION_HOST: ${{ vars.MC_INTEGRATION_HOST }}
+          MC_INTEGRATION_PORT: ${{ vars.MC_INTEGRATION_PORT }}
+          MC_INTEGRATION_VERSION: ${{ vars.MC_INTEGRATION_VERSION }}
         run: npm run test:integration
       - name: Run live-world skill regression tests without enabling insecure coding
         env:
-          MC_INTEGRATION_HOST: \${{ vars.MC_INTEGRATION_HOST }}
-          MC_INTEGRATION_PORT: \${{ vars.MC_INTEGRATION_PORT }}
+          MC_INTEGRATION_HOST: ${{ vars.MC_INTEGRATION_HOST }}
+          MC_INTEGRATION_PORT: ${{ vars.MC_INTEGRATION_PORT }}
         run: npm run test:agent -- --only skills --host "$MC_INTEGRATION_HOST" --port "$MC_INTEGRATION_PORT"
