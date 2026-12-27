@@ -17,11 +17,19 @@
 > [!Caution]
 Do not connect this bot to public servers with coding enabled. This project allows an LLM to write/execute code on your computer. The code is sandboxed, but still vulnerable to injection attacks. Code writing is disabled by default, you can enable it by setting `allow_insecure_coding` to `true` in `settings.js`. Ye be warned.
 
+## Minecraft 26.4 and Fabric compatibility
+
+This fork targets **Minecraft Java Edition 26.4 (protocol 778)** and **26.4.1 (protocol 779)**. It remains a standalone Mindcraft application using Mineflayer; it is **not** a Fabric mod. The bot connects as a normal Java client to a Fabric server running the matching Minecraft version.
+
+The 26.4 protocol and registry data are supplied by `@wp2508/mineflayer@4.42.11` and `@wp2508/minecraft-data@3.111.9`. The CI suite checks both version data sets and Mineflayer registry initialization without requiring a live server.
+
+A vanilla Fabric server is the compatibility target. Fabric itself does not imply support for every mod: mods that change login/configuration, registries, packets, entity metadata, inventories, or custom payloads may require additional protocol support. Heavily modded servers are not guaranteed to work. A real connection test must be run against a live Fabric server before claiming end-to-end compatibility.
+
 # Getting Started
 ## Requirements
 
 - [Minecraft Java Edition](https://www.minecraft.net/en-us/store/minecraft-java-bedrock-edition-pc) (up to v1.21.11, recommend v1.21.6)
-- [Node.js Installed](https://nodejs.org/) (Node v18 or v20 LTS recommended. Node v24+ may cause issues with native dependencies)
+- [Node.js 22 LTS](https://nodejs.org/) (the supported and CI-tested runtime for this compatibility branch; Node.js 18 and 20 are not supported here, and Node.js 24+ is not currently tested with the native dependencies).
 - At least one API key from a supported API provider. See [supported APIs](#model-customization). OpenAI is the default.
 
 > [!Important]

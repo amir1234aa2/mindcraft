@@ -1,0 +1,66 @@
+name: Minecraft 26.4 compatibility
+
+on:
+  push:
+    branches:
+      - feature/minecraft-26.4-fabric-compat
+  pull_request:
+    branches:
+      - develop
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Node.js 22 compatibility and regression tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js 22 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev librsvg2-dev libxi-dev libxext-dev libx11-dev libxrender-dev libxtst-dev libxrandr-dev libgl1-mesa-dev libosmesa6-dev
+      - name: Install dependencies and apply preserved patches
+        run: npm install --no-package-lock --no-audit --no-fund
+      - name: Lint project
+        run: npm run lint
+      - name: Test 26.4 and 26.4.1 data, registry and Mineflayer initialization
+        run: npm run test:compat
+      - name: Run existing unit tests
+        run: npm test
+
+  fabric-live:
+    name: Optional live Fabric 26.4 integration
+    if: \${{ vars.MC_INTEGRATION_HOST != '' && vars.MC_INTEGRATION_PORT != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js 22 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev librsvg2-dev libxi-dev libxext-dev libx11-dev libxrender-dev libxtst-dev libxrandr-dev libgl1-mesa-dev libosmesa6-dev
+      - name: Install dependencies and apply preserved patches
+        run: npm install --no-package-lock --no-audit --no-fund
+      - name: Verify real login, spawn and chunk decoding
+        env:
+          MC_INTEGRATION_HOST: \${{ vars.MC_INTEGRATION_HOST }}
+          MC_INTEGRATION_PORT: \${{ vars.MC_INTEGRATION_PORT }}
+          MC_INTEGRATION_VERSION: \${{ vars.MC_INTEGRATION_VERSION }}
+        run: npm run test:integration
+      - name: Run live-world skill regression tests without enabling insecure coding
+        env:
+          MC_INTEGRATION_HOST: \${{ vars.MC_INTEGRATION_HOST }}
+          MC_INTEGRATION_PORT: \${{ vars.MC_INTEGRATION_PORT }}
+        run: npm run test:agent -- --only skills --host "$MC_INTEGRATION_HOST" --port "$MC_INTEGRATION_PORT"
