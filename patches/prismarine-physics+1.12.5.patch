@@ -1,7 +1,8 @@
 diff --git a/node_modules/prismarine-physics/index.js b/node_modules/prismarine-physics/index.js
+index 5764c96..0000000 100644
 --- a/node_modules/prismarine-physics/index.js
 +++ b/node_modules/prismarine-physics/index.js
-@@ -46,2 +46,5 @@ function Physics (mcData, world) {
+@@ -46,3 +46,6 @@ function Physics (mcData, world) {
    const ladderId = blocksByName.ladder.id
    const vineId = blocksByName.vine.id
 +  // These additional vines are climbable in Java Edition too.
