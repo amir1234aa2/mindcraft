@@ -45,6 +45,7 @@ for (const [version, protocol] of versions) {
             client,
             autoConnect: false,
             version,
+            loadInternalPlugins: false,
             username: 'mindcraft-compat-test',
             auth: 'offline',
             logErrors: false,
@@ -56,7 +57,7 @@ for (const [version, protocol] of versions) {
         assert.equal(bot.protocolVersion, protocol);
         assert.equal(bot.registry.version.version, protocol);
         assert.ok(bot.registry.blocksByName.stone);
-        bot.quit();
+        bot.end();
     });
 }
 
