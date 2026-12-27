@@ -13,7 +13,7 @@ diff --git a/node_modules/mineflayer/lib/plugins/craft.js b/node_modules/minefla
 diff --git a/node_modules/mineflayer/lib/plugins/digging.js b/node_modules/mineflayer/lib/plugins/digging.js
 --- a/node_modules/mineflayer/lib/plugins/digging.js
 +++ b/node_modules/mineflayer/lib/plugins/digging.js
-@@ -164,1 +164,15 @@ function inject (bot) {
+@@ -164,1 +164,14 @@ function inject (bot) {
 -      bot._updateBlockState(block.position, 0)
 +      const previousStateId = block.stateId
 +      bot._updateBlockState(block.position, 0)
@@ -29,7 +29,7 @@ diff --git a/node_modules/mineflayer/lib/plugins/digging.js b/node_modules/minef
 +        }, 2000)
 +        bot.once(eventName, onServerUpdate)
 +      }
-@@ -255,1 +269,4 @@ function inject (bot) {
+@@ -255,1 +268,4 @@ function inject (bot) {
 -    const creative = bot.game.gameMode === 'creative'
 +    if (block.material === 'incorrect_for_wooden_tool') {
 +      block.material = 'mineable/pickaxe'
@@ -38,7 +38,7 @@ diff --git a/node_modules/mineflayer/lib/plugins/digging.js b/node_modules/minef
 diff --git a/node_modules/mineflayer/lib/plugins/inventory.js b/node_modules/mineflayer/lib/plugins/inventory.js
 --- a/node_modules/mineflayer/lib/plugins/inventory.js
 +++ b/node_modules/mineflayer/lib/plugins/inventory.js
-@@ -74,8 +74,11 @@ function inject (bot) {
+@@ -74,7 +74,10 @@ function inject (bot) {
    let nextActionNumber = 0 // < 1.17
 -  let stateId = -1
 +  // Inventory updates for window 0 must not overwrite the state ID of an open container.
@@ -51,14 +51,14 @@ diff --git a/node_modules/mineflayer/lib/plugins/inventory.js b/node_modules/min
      bot._client.on('window_items', listener)
      bot._client.on('set_slot', listener)
    }
-@@ -488,7 +491,8 @@ function inject (bot, { hideErrors }) {
+@@ -488,4 +491,5 @@ function inject (bot, { hideErrors }) {
      window.withdraw = async (itemType, metadata, count, nbt) => {
 -      if (bot.inventory.emptySlotCount() === 0) {
 +      if (bot.inventory.emptySlotCount() === 0 &&
 +        !window.findItemRange(window.inventoryStart, window.inventoryEnd, itemType, metadata, true, nbt)) {
          throw new Error('Unable to withdraw, Bot inventory is full.')
        }
-@@ -521,0 +525,31 @@ function extendWindow (window) {
+@@ -521,0 +525,34 @@ function extendWindow (window) {
 +  // Window-opening operations should fail promptly and release their listener when cancelled.
 +  bot.windowOpenTimeout = 4000
 +  let cancelOpen = null
@@ -93,21 +93,21 @@ diff --git a/node_modules/mineflayer/lib/plugins/inventory.js b/node_modules/min
 +  bot._waitWindowOpen = waitWindowOpen
 +  bot.cancelWindowOpen = () => { if (cancelOpen) cancelOpen() }
 +
-@@ -521,6 +556,6 @@ function extendWindow (window) {
+@@ -521,5 +559,5 @@ function extendWindow (window) {
    async function openBlock (block, direction, cursorPos) {
      bot.activateBlock(block, direction, cursorPos)
 -    const [window] = await once(bot, 'windowOpen')
 +    const [window] = await waitWindowOpen()
      extendWindow(window)
      return window
-@@ -528,6 +563,6 @@ function extendWindow (window) {
+@@ -528,5 +566,5 @@ function extendWindow (window) {
    async function openEntity (entity) {
      bot.activateEntity(entity)
 -    const [window] = await once(bot, 'windowOpen')
 +    const [window] = await waitWindowOpen()
      extendWindow(window)
      return window
-@@ -802,6 +837,6 @@ function inject (bot, { hideErrors }) {
+@@ -802,6 +840,6 @@ function inject (bot, { hideErrors }) {
      if (bot.supportFeature('stateIdUsed')) { // 1.17.1 +
        bot._client.write('window_click', {
          windowId: window.id,
