@@ -15,21 +15,29 @@ permissions:
 
 jobs:
   checks:
-    name: Node.js 22 compatibility and regression tests
-    runs-on: ubuntu-latest
+    name: Node.js ${{ matrix.node-version }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node-version: [22, 26]
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-      - name: Set up Node.js 22 LTS
+      - name: Set up Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - name: Install native build dependencies
+          node-version: ${{ matrix.node-version }}
+      - name: Install Linux native build dependencies
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential pkg-config libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev librsvg2-dev libxi-dev libxext-dev libx11-dev libxrender-dev libxtst-dev libxrandr-dev libgl1-mesa-dev libosmesa6-dev
       - name: Install dependencies and apply preserved patches
         run: npm install --no-package-lock --no-audit --no-fund
+      - name: Report resolved dependency tree
+        run: npm ls --depth=0
       - name: Lint project
         run: npm run lint
       - name: Test 26.4 and 26.4.1 data, registry and Mineflayer initialization
