@@ -13,8 +13,7 @@ diff --git a/node_modules/mineflayer/lib/plugins/craft.js b/node_modules/minefla
 diff --git a/node_modules/mineflayer/lib/plugins/digging.js b/node_modules/mineflayer/lib/plugins/digging.js
 --- a/node_modules/mineflayer/lib/plugins/digging.js
 +++ b/node_modules/mineflayer/lib/plugins/digging.js
-@@ -161,2 +161,16 @@ function inject (bot) {
-       bot.lastDigTime = performance.now()
+@@ -164,1 +164,15 @@ function inject (bot) {
 -      bot._updateBlockState(block.position, 0)
 +      const previousStateId = block.stateId
 +      bot._updateBlockState(block.position, 0)
@@ -30,21 +29,12 @@ diff --git a/node_modules/mineflayer/lib/plugins/digging.js b/node_modules/minef
 +        }, 2000)
 +        bot.once(eventName, onServerUpdate)
 +      }
- 
--    }
-+    }
-diff --git a/node_modules/mineflayer/lib/plugins/digging.js b/node_modules/mineflayer/lib/plugins/digging.js
---- a/node_modules/mineflayer/lib/plugins/digging.js
-+++ b/node_modules/mineflayer/lib/plugins/digging.js
-@@ -259,5 +259,8 @@ function inject (bot) {
-       const helmetEnchantments = headEquippedItem.enchants
-       enchantments = enchantments.concat(helmetEnchantments)
-     }
- 
+@@ -255,1 +269,4 @@ function inject (bot) {
+-    const creative = bot.game.gameMode === 'creative'
 +    if (block.material === 'incorrect_for_wooden_tool') {
 +      block.material = 'mineable/pickaxe'
 +    }
-     const creative = bot.game.gameMode === 'creative'
++    const creative = bot.game.gameMode === 'creative'
 diff --git a/node_modules/mineflayer/lib/plugins/inventory.js b/node_modules/mineflayer/lib/plugins/inventory.js
 --- a/node_modules/mineflayer/lib/plugins/inventory.js
 +++ b/node_modules/mineflayer/lib/plugins/inventory.js
@@ -103,9 +93,13 @@ diff --git a/node_modules/mineflayer/lib/plugins/inventory.js b/node_modules/min
 +  bot._waitWindowOpen = waitWindowOpen
 +  bot.cancelWindowOpen = () => { if (cancelOpen) cancelOpen() }
 +
+@@ -521,6 +556,6 @@ function extendWindow (window) {
    async function openBlock (block, direction, cursorPos) {
      bot.activateBlock(block, direction, cursorPos)
-     const [window] = await once(bot, 'windowOpen')
+-    const [window] = await once(bot, 'windowOpen')
++    const [window] = await waitWindowOpen()
+     extendWindow(window)
+     return window
 @@ -528,6 +563,6 @@ function extendWindow (window) {
    async function openEntity (entity) {
      bot.activateEntity(entity)
