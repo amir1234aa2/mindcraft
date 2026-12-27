@@ -25,6 +25,20 @@ The 26.4 protocol and registry data are supplied by `@wp2508/mineflayer@4.42.11`
 
 A vanilla Fabric server is the compatibility target. Fabric itself does not imply support for every mod: mods that change login/configuration, registries, packets, entity metadata, inventories, or custom payloads may require additional protocol support. Heavily modded servers are not guaranteed to work. A real connection test must be run against a live Fabric server before claiming end-to-end compatibility.
 
+### Install this compatibility branch
+
+The compatibility work is currently on the feature branch in the fork. Use Node.js 22 LTS:
+
+```bash
+git clone --branch feature/minecraft-26.4-fabric-compat --single-branch https://github.com/amir1234aa2/mindcraft.git
+cd mindcraft
+npm install
+```
+
+Copy `keys.example.json` to `keys.json` and add at least one provider key. In `settings.js`, set `host`, `port`, and `auth` for your Fabric server. Keep `allow_insecure_coding` set to `false`. Start the bot with `node main.js`.
+
+For an offline-mode Fabric server, `auth: "offline"` is appropriate. For an authenticated online server, use the normal Microsoft authentication configuration. Set `minecraft_version` to `"auto"` for protocol detection or explicitly to `"26.4"` / `"26.4.1"`.
+
 # Getting Started
 ## Requirements
 
